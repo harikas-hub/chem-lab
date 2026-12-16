@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiments 1 to 10 lab</title><style>
+:root{--bg:#fbfcfd;--card:#fff;--ink:#17222d;--mute:#5d6b78;--line:#cfd8df;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--card:#171f27;--ink:#e8eef3;--mute:#98a6b3;--line:#3a4856}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:24px 16px}
+a{color:inherit}
+main{max-width:1100px;margin:16px auto;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+header{max-width:1100px;margin:auto}
+button,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}
+h2{font-size:1rem;margin:14px 0 6px}
+.tests{display:flex;flex-wrap:wrap;gap:6px}
+#tube{position:relative;width:70px;height:190px;margin:30px auto 16px;border:2px solid var(--mute);border-top:0;border-radius:0 0 36px 36px}
+#tube>div{position:absolute;left:0;right:0;transition:.8s}
+#liq{bottom:0;height:55%;border-radius:0 0 34px 34px}
+#ppt{bottom:0;height:0;border-radius:0 0 34px 34px}
+#ring{bottom:36%;height:0}
+#gas{bottom:55%;height:0;opacity:.6;filter:blur(6px)}
+#seen{text-align:center;min-height:3em}
+.row{border-top:1px solid var(--line);padding:10px 0}
+textarea{width:100%;margin-top:6px;resize:vertical}
+small{color:var(--mute);display:block}
+input{font:inherit;width:8em}</style></head><body>
+<header><a href="index.html">All experiments</a><h1>Experiments 1 to 10</h1><select id="exp" aria-label="Experiment"><option value="1">Experiment 1: Titration: Mohr’s salt, x</option><option value="2">Experiment 2: Titration: Mohr’s salt, purity</option><option value="3">Experiment 3: Titration: oxalic acid, purity</option><option value="4">Experiment 4: Organic compound 1</option><option value="5">Experiment 5: Organic compound 2</option><option value="6">Experiment 6: Organic compound 3</option><option value="7">Experiment 7: Organic compound 4</option><option value="8">Experiment 8: Organic compound 5</option><option value="9">Experiment 9: Food group, sample A</option><option value="10">Experiment 10: Food group, sample B</option></select></header>
+<main><section><div class="tests" id="acts"></div><div id="tube"><div id="gas"></div><div id="liq"></div><div id="ring"></div><div id="ppt"></div></div><p id="seen" aria-live="polite"></p></section>
+<section><h2>Your observation table</h2><div id="rows"></div><h2>Result</h2><div id="result"></div><p id="verdict" aria-live="polite"></p></section></main>
+<script>
+const W="#f4f4f0",BL="#4a90d9",R="#a82a3a",P="#e58bb0",V="#7b4bb3",BR="#a9481f";
+// each step: [procedure, observation from the sheet, look: l liquid, p precipitate, g gas, r ring]
+const E={
+4:["Glycerol",[["Borax + phenolphthalein, add compound, warm and cool.","Pink colour disappears, reappears on boiling and disappears on cooling.",{}],["Compound + phenol + conc. H₂SO₄, heat, dilute, add NH₄OH.","Wine-red colour.",{l:R}],["Compound + CuSO₄ + NaOH.","Blue coloured solution.",{l:BL}],["Tollen’s reagent + compound, water bath 5 minutes.","Silver mirror.",{l:"#c9ced3"}],["Compound + pyrogallol + conc. H₂SO₄, boil, cool, add ethanol.","White residue.",{p:W}]]],
+5:["Acetone",[["Compound + iodine + NaOH, warm and cool.","Yellow precipitate.",{p:"#f2cc1f"}],["Compound + sodium nitroprusside + dil. NaOH.","Wine-red colour, purple on adding acetic acid.",{l:R}],["Saturated NaHSO₃ + compound, shake and warm.","White crystalline precipitate.",{p:W}],["Compound + sodium nitroprusside + NH₄OH.","Violet colour at the interface.",{r:V}],["HgCl₂ + dil. NaOH, then compound drop by drop.","White precipitate which dissolves in NaOH.",{p:W}]]],
+6:["Formaldehyde",[["Compound + resorcinol, conc. H₂SO₄ down the side.","Red ring at the junction.",{r:R}],["Compound + pyrogallol + conc. HCl, water bath.","White precipitate, changes to pink and then deep red.",{p:R}],["Compound + Tollen’s reagent, water bath.","Silver mirror.",{l:"#c9ced3"}],["Compound + Fehling’s solution, water bath.","Red precipitate of Cu₂O.",{p:BR}],["Compound + Schiff’s reagent.","Pink or violet colour.",{l:P}]]],
+7:["Aniline",[["Compound + dil. H₂SO₄ + K₂Cr₂O₇, warm.","Deep red, slowly changing to deep blue or black.",{l:"#1d2350"}],["Compound + water + sodium hypochlorite.","Violet colouration.",{l:V}],["Compound + conc. HCl + neutral FeCl₃, dilute.","Pale green colour.",{l:"#b7d9a8"}],["Compound + bromine water.","Pinkish precipitate.",{p:P}],["Compound + NaNO₂ + conc. H₂SO₄, water, then NaOH.","Red or orange dye.",{l:"#e0672a"}],["Compound + bleaching powder, dilute, add ammonium sulphide.","Purple, changing to brown or green, then fades.",{l:V}]]],
+8:["Benzoic acid",[["Compound + NaHCO₃.","Brisk effervescence of CO₂.",{g:W}],["Compound + neutral FeCl₃.","Buff coloured precipitate.",{p:"#c9a27a"}],["Compound + conc. H₂SO₄ + ethanol, water bath.","Pleasant fruity smell.",{}]]],
+9:["Carbohydrate (glucose)",[["Sample + NaOH, boil.","Yellow to dark brown.",{l:"#5a3412"}],["Sample + Fehling’s solution, heat.","Red precipitate.",{p:BR}],["Sample + Tollen’s reagent, heat.","Silver mirror.",{l:"#c9ced3"}],["Sample + α-naphthol, conc. H₂SO₄ down the side.","Violet ring at the junction.",{r:V}],["Sample + lead acetate + NH₄OH, boil 2 minutes.","White precipitate that turns salmon pink on adding NH₄OH.",{p:"#f09a84"}],["Sample + resorcinol + conc. HCl, warm.","Light pink colour.",{l:"#f4bfd0"}]]],
+10:["Protein",[["Sample + CuSO₄, shake, add NaOH.","Purple or violet colour.",{l:V}],["Sample + conc. HNO₃, boil, add NH₄OH.","White precipitate, yellow on heating, orange with NH₄OH.",{p:"#e8922a"}],["Sample + Millon’s reagent, warm.","White precipitate, brick red on heating.",{p:"#a8432c"}],["Sample + 2% ninhydrin, boil and cool.","Deep blue or violet colour.",{l:"#4b3fb0"}]]]};
+// titrations: title, titre (ml), first answer [label,value], second answer [label,value]
+const T={1:["KMnO₄ (1.85 g/L) vs Mohr’s salt (22 g/L)",19.2,["Molarity of C-11 (M)",0.0562],["Value of x",6]],
+2:["KMnO₄ (1.30 g/L) vs impure Mohr’s salt (18.4 g/L)",20.5,["Molarity of C-11 (M)",0.0422],["Percentage purity",90]],
+3:["KMnO₄ (3.5 g/L) vs impure oxalic acid (6.5 g/L)",18.3,["Molarity of C-11 (M)",0.0507],["Percentage purity",98.3]]};
+const $=id=>document.getElementById(id);
+function paint(e={}){
+  $("liq").style.background=e.l||"#9cc4dd44";
+  $("ppt").style.cssText=e.p?`height:22%;background:${e.p}`:"";
+  $("ring").style.cssText=e.r?`height:8%;background:${e.r}`:"";
+  $("gas").style.cssText=e.g?`height:65%;background:${e.g}`:"";
+}
+const row=html=>{const d=document.createElement("div");d.className="row";d.innerHTML=html;$("rows").append(d);return d};
+const btn=(text,fn)=>{const b=document.createElement("button");b.textContent=text;b.onclick=fn;$("acts").append(b)};
+function load(n){
+  paint();$("acts").innerHTML=$("rows").innerHTML=$("verdict").textContent=$("result").innerHTML="";
+  n=+n;
+  if(E[n]){
+    const [name,steps]=E[n];
+    $("seen").textContent="Choose a test.";
+    steps.forEach(([how,obs,look],i)=>btn("Test "+(i+1),()=>{
+      paint(look);$("seen").textContent=how+" You see: "+obs;
+      if($("r"+i))return;
+      row(`<b>Test ${i+1}</b><small>${how}</small><textarea rows="2" aria-label="Observation ${i+1}" placeholder="Observation"></textarea><textarea rows="1" aria-label="Inference ${i+1}" placeholder="Inference"></textarea>`).id="r"+i;
+    }));
+    const names=n<9?["Glycerol","Acetone","Formaldehyde","Aniline","Benzoic acid"]:["Carbohydrate (glucose)","Protein"];
+    $("result").innerHTML=`<select id="ans" aria-label="Result"><option value="">The sample is</option>${names.map(x=>`<option>${x}</option>`).join("")}</select> <button id="check">Check result</button>`;
+    $("check").onclick=()=>$("verdict").textContent=$("ans").value===name?"Correct.":"Not yet. Look at your observations again.";
+    return;
+  }
+  const [title,titre,...asks]=T[n];
+  let v=0,end,trial=0,cell;
+  const show=()=>{
+    const done=v>=end-.001;
+    paint({l:done?(v>end+.3?"#b0307a":"#f4b6d2"):"#9cc4dd44"});
+    $("seen").textContent=`${title}. Burette: ${v.toFixed(2)} ml. `+(done?(v>end+.3?"Overshot: dark pink. Start a new trial.":"Permanent light pink: end point."):"Colourless.");
+    cell.textContent=v.toFixed(2)+" ml";
+  };
+  const next=()=>{
+    v=0;end=Math.round((titre+(Math.random()-.5)*.1)*20)/20;
+    cell=row(`<b>Trial ${++trial}</b><small>Initial 0 ml, burette now <span></span></small><textarea rows="1" aria-label="Volume used in trial ${trial}" placeholder="Volume of C-10 used (ml)"></textarea>`).querySelector("span");
+    show();
+  };
+  [["+5 ml",5],["+1 ml",1],["+0.1 ml",.1],["+1 drop",.05]].forEach(([t,a])=>btn(t,()=>{v=Math.round((v+a)*100)/100;show()}));
+  btn("New trial",next);
+  $("result").innerHTML=asks.map(([l],i)=>`<p><label>${l} <input id="in${i}" type="number" step="any"></label></p>`).join("")+`<button id="check">Check calculation</button>`;
+  $("check").onclick=()=>$("verdict").textContent=asks.map(([l,x],i)=>l+": "+(Math.abs($("in"+i).value-x)<=x*.02?"correct":"check again")).join(". ");
+  next();
+}
+$("exp").onchange=e=>load(e.target.value);
+load(1);
+</script></body></html>

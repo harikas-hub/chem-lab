@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chemistry Lab, Class XII</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfcfd;--card:#fff;--ink:#17222d;--mute:#5d6b78;--line:#dde3e9;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--card:#171f27;--ink:#e8eef3;--mute:#98a6b3;--line:#2a3540}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:56px 20px}
+h1{font-size:2.4rem;letter-spacing:-.02em;line-height:1.1}
+p{color:var(--mute)}
+input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+input{width:100%;margin:28px 0 12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+ul{list-style:none;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+a{display:flex;gap:14px;height:100%;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+a:hover{border-color:var(--ink)}
+i{flex:none;width:12px;height:48px;border-radius:0 0 8px 8px;border:1px solid var(--line)}
+small{display:block;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Chemistry Lab</h1>
+<p>Class XII practicals. Open an experiment to read its sheet.</p>
+<p><b><u><a style="display:inline;padding:0;border:0;background:none" href="lab.html">Perform salt analysis</a></u></b>&nbsp; <b><u><a style="display:inline;padding:0;border:0;background:none" href="practicals.html">Perform experiments 1 to 10</a></u></b></p>
+<input id="q" type="search" placeholder="Search experiments" aria-label="Search experiments">
+<nav id="topics"></nav>
+<ul id="list"></ul>
+<p id="none" hidden>No experiment matches. Try another word or choose All.</p>
+</main>
+<script src="experiments.js"></script>
+<script>
+let topic="All";
+const $=id=>document.getElementById(id);
+function draw(){
+  const q=$("q").value.toLowerCase();
+  const shown=experiments.filter(([n,t,c])=>(topic==="All"||c===topic)&&(n+" "+t+" "+c).toLowerCase().includes(q));
+  $("list").innerHTML=shown.map(([n,t,c,f,p,col])=>`<li><a href="pdfs/${f}.pdf#page=${p}" target="_blank"><i style="background:${col}"></i><span>${t}<small>Experiment ${n}, ${c.toLowerCase()}, page ${p}</small></span></a></li>`).join("");
+  $("none").hidden=shown.length>0;
+  [...$("topics").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===topic));
+}
+["All",...new Set(experiments.map(e=>e[2]))].forEach(c=>{
+  const b=document.createElement("button");
+  b.textContent=c;
+  b.onclick=()=>{topic=c;draw()};
+  $("topics").append(b);
+});
+$("q").oninput=draw;
+draw();
+</script>
+</body>
+</html>

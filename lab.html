@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salt analysis lab</title>
+<style>
+:root{--bg:#fbfcfd;--card:#fff;--ink:#17222d;--mute:#5d6b78;--line:#cfd8df;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--card:#171f27;--ink:#e8eef3;--mute:#98a6b3;--line:#3a4856}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:24px 16px}
+a{color:inherit}
+main{max-width:1100px;margin:16px auto;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+header{max-width:1100px;margin:auto}
+button,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{cursor:pointer}
+h2{font-size:1rem;margin:14px 0 6px}
+.tests{display:flex;flex-wrap:wrap;gap:6px}
+#tube{position:relative;width:70px;height:190px;margin:30px auto 16px;border:2px solid var(--mute);border-top:0;border-radius:0 0 36px 36px}
+#tube>div{position:absolute;left:0;right:0;transition:.8s}
+#liq{bottom:0;height:55%;border-radius:0 0 34px 34px}
+#ppt{bottom:0;height:0;border-radius:0 0 34px 34px}
+#ring{bottom:36%;height:0}
+#gas{bottom:55%;height:0;opacity:.6;filter:blur(6px)}
+#seen{text-align:center;min-height:3em}
+.row{border-top:1px solid var(--line);padding:10px 0}
+textarea{width:100%;margin-top:6px;resize:vertical}
+small{color:var(--mute);display:block}
+</style>
+</head>
+<body>
+<header><a href="index.html">All experiments</a><h1>Salt analysis</h1>
+<p>Run a test, watch the tube, then write what you saw.</p></header>
+<main>
+<section>
+<button id="new">New unknown salt</button>
+<h2>Anion tests</h2><div class="tests" id="an"></div>
+<h2>Cation tests</h2><div class="tests" id="cat"></div>
+<div id="tube"><div id="gas"></div><div id="liq"></div><div id="ring"></div><div id="ppt"></div></div>
+<p id="seen" aria-live="polite">Choose a test.</p>
+</section>
+<section>
+<h2>Your observation table</h2>
+<div id="rows"></div>
+<h2>Result</h2>
+<select id="c" aria-label="Cation"><option value="">Cation</option><option>NH₄⁺</option><option>Pb²⁺</option><option>Al³⁺</option><option>Zn²⁺</option></select>
+<select id="a" aria-label="Anion"><option value="">Anion</option><option>C₂O₄²⁻</option><option>NO₃⁻</option><option>SO₄²⁻</option><option>Cl⁻</option></select>
+<button id="check">Check result</button>
+<p id="verdict" aria-live="polite"></p>
+</section>
+</main>
+<script>
+const salts=[["NH₄⁺","C₂O₄²⁻","ammonium oxalate"],["Pb²⁺","NO₃⁻","lead nitrate"],["Al³⁺","SO₄²⁻","aluminium sulphate"],["Zn²⁺","Cl⁻","zinc chloride"]];
+const W="#f4f4f0",Y="#f2cc1f",K="#222",BR="#a9481f",PINK="#d9579b";
+// [group, name, procedure, default result, {salt index: result}]; result = [text, {l:liquid, p:precipitate, g:gas, r:ring}]
+const no=t=>[t,{}];
+const tests=[
+["an","Dilute H₂SO₄","Dry salt + dil. H₂SO₄, heat.",no("No gas evolved."),{}],
+["an","Conc. H₂SO₄","Dry salt + conc. H₂SO₄, warm.",no("No observable change."),{1:["Reddish brown fumes.",{g:BR}],3:["Colourless, pungent gas.",{g:W}]}],
+["an","Copper turnings","Salt + conc. H₂SO₄ + Cu, heat.",no("No brown fumes."),{1:["Brown fumes intensify; solution turns blue.",{g:BR,l:"#4a90d9"}]}],
+["an","BaCl₂","Salt solution + BaCl₂.",no("No precipitate."),{1:["White precipitate, dissolves on heating.",{p:W}],2:["White precipitate, insoluble in dil. HCl.",{p:W}]}],
+["an","KMnO₄","Salt + dil. H₂SO₄, warm, add KMnO₄.",["Pink colour stays.",{l:PINK}],{0:["Pink colour is discharged.",{}]}],
+["an","Brown ring","Salt solution + fresh FeSO₄, then conc. H₂SO₄ down the side.",no("No brown ring."),{1:["Brown ring at the junction of the two liquids.",{r:"#6b3a1c"}]}],
+["an","AgNO₃","Extract + dil. HNO₃, heat, cool, add AgNO₃.",no("No precipitate."),{3:["Curdy white precipitate, soluble in NH₄OH.",{p:W}]}],
+["an","MnO₂ test","Salt + MnO₂ + conc. H₂SO₄, heat; hold starch iodide paper.",no("Paper does not turn blue."),{1:["Brown fumes; paper turns blue.",{g:BR}],3:["Greenish yellow gas; paper turns blue.",{g:"#b8d34a"}]}],
+["cat","NaOH and heat","Dry salt + NaOH, heat; test the gas.",no("No pungent smell."),{0:["Pungent gas; red litmus turns blue; dense white fumes with HCl rod.",{g:W}]}],
+["cat","Nessler’s reagent","Original solution + Nessler’s reagent.",no("No orange or brown precipitate."),{0:["Orange-brown precipitate.",{p:"#c4671d"}]}],
+["cat","Dilute HCl","Original solution + dil. HCl.",no("No precipitate."),{1:["White precipitate, soluble in hot water.",{p:W}]}],
+["cat","H₂S, acidic","Pass H₂S through the solution with dil. HCl.",no("No precipitate."),{1:["Black precipitate.",{p:K}]}],
+["cat","KI","Solution + KI.",no("No precipitate."),{1:["Yellow precipitate.",{p:Y}]}],
+["cat","K₂CrO₄","Solution + K₂CrO₄.",["No precipitate.",{l:"#e8d75a"}],{1:["Yellow precipitate.",{p:Y,l:"#e8d75a"}]}],
+["cat","NH₄Cl + NH₄OH","Boil with conc. HNO₃, add NH₄Cl, then excess NH₄OH.",no("No precipitate."),{1:["White precipitate.",{p:W}],2:["Gelatinous white precipitate.",{p:W}]}],
+["cat","H₂S, ammoniacal","Pass H₂S through the NH₄Cl + NH₄OH mixture.",no("No new precipitate."),{1:["Black precipitate.",{p:K}],3:["Dirty white precipitate.",{p:"#d8d5c4"}]}],
+["cat","NaOH dropwise","Solution + NaOH drop by drop, then excess.",no("No precipitate."),{1:["White precipitate, dissolves in excess.",{p:W}],2:["White precipitate, dissolves in excess.",{p:W}],3:["White precipitate, dissolves in excess.",{p:W}]}],
+["cat","K₄[Fe(CN)₆]","Solution + potassium ferrocyanide.",no("No precipitate."),{1:["White precipitate.",{p:W}],3:["Bluish white precipitate.",{p:"#dce8f2"}]}],
+["cat","Lake test","Dissolve precipitate in HCl, add blue litmus, then NH₄OH.",no("No blue lake."),{2:["Blue precipitate floating in a colourless solution.",{r:"#3f6fd1"}]}]
+];
+const $=id=>document.getElementById(id);
+let salt;
+function paint(e={}){
+  $("liq").style.background=e.l||"#9cc4dd44";
+  $("ppt").style.cssText=e.p?`height:22%;background:${e.p}`:"";
+  $("ring").style.cssText=e.r?`height:8%;background:${e.r}`:"";
+  $("gas").style.cssText=e.g?`height:65%;background:${e.g}`:"";
+}
+function run(i){
+  const [,name,how,def,by]=tests[i],[text,look]=by[salt]||def;
+  paint(look);
+  $("seen").textContent=how+" You see: "+text;
+  if($("r"+i))return;
+  const d=document.createElement("div");
+  d.className="row";d.id="r"+i;
+  d.innerHTML=`<b>${name}</b><small>${how}</small><textarea rows="2" placeholder="Observation" aria-label="Observation for ${name}"></textarea><textarea rows="1" placeholder="Inference" aria-label="Inference for ${name}"></textarea><button>Show observation</button>`;
+  const b=d.querySelector("button");
+  b.onclick=()=>b.replaceWith(Object.assign(document.createElement("small"),{textContent:text}));
+  $("rows").append(d);
+}
+function reset(){
+  salt=Math.floor(Math.random()*salts.length);
+  paint();$("rows").innerHTML="";$("verdict").textContent="";$("c").value=$("a").value="";
+  $("seen").textContent="Choose a test.";
+}
+tests.forEach(([g,n],i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>run(i);$(g).append(b)});
+$("new").onclick=reset;
+$("check").onclick=()=>{
+  const [c,a,n]=salts[salt];
+  $("verdict").textContent=$("c").value===c&&$("a").value===a?`Correct: the salt is ${n}.`:`Not yet. Cation ${$("c").value===c?"is right":"is wrong"}, anion ${$("a").value===a?"is right":"is wrong"}.`;
+};
+reset();
+</script>
+</body>
+</html>
