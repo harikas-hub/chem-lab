@@ -42,7 +42,7 @@ const $=id=>document.getElementById(id);
 function draw(){
   const q=$("q").value.toLowerCase();
   const shown=experiments.filter(([n,t,c])=>(topic==="All"||c===topic)&&(n+" "+t+" "+c).toLowerCase().includes(q));
-  $("list").innerHTML=shown.map(([n,t,c,f,p,col])=>`<li><a href="pdfs/${f}.pdf#page=${p}" target="_blank"><i style="background:${col}"></i><span>${t}<small>Experiment ${n}, ${c.toLowerCase()}, page ${p}</small></span></a></li>`).join("");
+  $("list").innerHTML=shown.map(([n,t,c,f,p,col])=>`<li><a href="${f}.pdf#page=${p}" target="_blank"><i style="background:${col}"></i><span>${t}<small>Experiment ${n}, ${c.toLowerCase()}, page ${p}</small></span></a></li>`).join("");
   $("none").hidden=shown.length>0;
   [...$("topics").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===topic));
 }
